@@ -102,15 +102,16 @@ xcolor,setspace,mathtools, caption
 
 \begin{minipage}{0.8\textwidth}
 \begin{center}
-{Devin S. Johnson}$^{1,*}$, Michaela A. Kratofil$^{2,3}$, Brett T. McClintock$^4$, Janelle J. Gardner$^1$, Robin W. Baird$^3$, and Amanda L. Bradford$^1$ \bigskip
+{Devin S. Johnson}$^{1,*}$, Brett T. McClintock$^2$, Michaela A. Kratofil$^{3,4}$, Janelle J. Gardner$^1$, Robin W. Baird$^4$, and Amanda L. Bradford$^1$ \bigskip
 
 $^1$Pacific Islands Fisheries Science Center, National Marine Fisheries Service, NOAA, Honolulu, Hawaii, USA 
 
-$^2$Marine Mammal Institute, Department of Fisheries, Wildlife, and Conservation Sciences, Oregon State University, Newport, Oregon, USA
+$^2$Alaska Fisheries Science Center, National Marine Fisheries Service, NOAA, Seattle, Washington, USA 
 
-$^3$Cascadia Research Collective, Olympia, Washington, USA
 
-$^4$Alaska Fisheries Science Center, National Marine Fisheries Service, NOAA, Seattle, Washington, USA 
+$^3$Marine Mammal Institute, Department of Fisheries, Wildlife, and Conservation Sciences, Oregon State University, Newport, Oregon, USA
+
+$^4$Cascadia Research Collective, Olympia, Washington, USA
 
 $^*$Corresponding author: {\tt devin.johnson@noaa.gov}
 \end{center}
@@ -235,7 +236,7 @@ where $\bu_1$ is the location probability distribution at $t_1$, $\bP(\by_k) = \
 In addition to the matrix exponential evaluation numerical savings, another optional approach to save computational effort is to set a censoring value for the maximum $\Lambda_i$ value. The numerical methods of \cite{sherlock2021direct} require more matrix operations for higher values of $\max(\Lambda_i)$. For some cells, the log linear $\lambda_{ij}$ model may produce rates of movement that are unrealistically high in some parts of the study area. With respect to UDs this would imply that an individual will not remain in that cell and the $u_i \approx 0$. \cite{Hewitt:2023aa} considered a logit rate model that restricts this behavior, but that model does not allow us to construct a CTMC with an explicit stationary distribution. So, we propose picking a censoring value, say, $\Lambda^*$ and setting $\lambda_{ij}^* = (\Lambda^*/\Lambda_i)\lambda_{ij}$
 if $\Lambda_i > \Lambda^*$. If $\Lambda^*$ is sufficiently large, this will have negligible impact on $\bu$ estimation but can dramatically help likelihood computation. One reasonable way to choose $\Lambda^*$ is to select the minimum amount of time that an animal would likely reside in a cell, say $r^*$, then set $\Lambda^* = 1/r^*$. This implies that the expected residency time $\ge r^*$. for all cells. The effect on $\bu$ can be verified by comparing the exact, numerically calculated $\bu$ from the censored rate model \citep{wilsonestimating} to $u_i \propto \exp(\bx_i'\bb)$. If discrepancies are sufficiently large, $\Lambda^*$ can be increased until the discrepancy is within tolerance. In the resulting model, if $\max(\Lambda_i) \le \Lambda^*$ the UDs are identical. 
 
-Once the CTMC movement model has been fitted, the maximum likelihood estimate, $\hat{\bb}_\text{CTMC}= (\hat{\ba}', \hat{\bd}', \hat{\bg}')'$, needs to be transformed to the UD coefficients via $\hat{\bb} = \bM \hat{\bb}_\text{CTMC}$ and $\bM = \text{diag}((-\mathbf{1}_\alpha', \mathbf{1}_\delta', 2\mathbf{1}_\gamma')')$. Thus, the large sample covariance matrix of the UD coefficients is $\hat{\mathbf{S}} = \bM \hat{\mathbf{S}}_\text{CTMC} \bM$, where $\hat{\mathbf{S}}_\text{CTMC}$ is the Hessian-derived large sample covariance matrix of $\hat{\bb}_\text{CTMC}$. Then the UD estimate is $\hat{u_i} = \exp(\bx_i' \hat{\bb})/\sum_{j=1}^n \exp(\bx_j' \hat{\bb})$. If only the standard errors are desired, one can simply multiply the CTMC coefficient standard errors by the multipliers, but if the entire covariance matrix is desired matrix multiplication is necessary. Variance of the fitted UD can be estimated via a simple Monte Carlo approach of drawing iterations, $\bb^{(r)} \sim N(\hat{\bb}, \hat{\mathbf{S}})$ then calculating $\bu^{(r)}$. After several draws $Var(\hat{\bu})$ can be estimated as the sample variance of the $\bu^{(r)}$.
+Once the CTMC movement model has been fitted, the maximum likelihood estimate, $\hat{\bb}_\text{CTMC}= (\hat{\ba}', \hat{\bd}', \hat{\bg}')'$, needs to be transformed to the UD coefficients via $\hat{\bb} = \bM \hat{\bb}_\text{CTMC}$ and $\bM = \text{diag}((-\mathbf{1}_\alpha', \mathbf{1}_\delta', \mathbf{1}_\gamma')')$. Thus, the large sample covariance matrix of the UD coefficients is $\hat{\mathbf{S}} = \bM \hat{\mathbf{S}}_\text{CTMC} \bM$, where $\hat{\mathbf{S}}_\text{CTMC}$ is the Hessian-derived large sample covariance matrix of $\hat{\bb}_\text{CTMC}$. Then the UD estimate is $\hat{u_i} = \exp(\bx_i' \hat{\bb})/\sum_{j=1}^n \exp(\bx_j' \hat{\bb})$. If only the standard errors are desired, one can simply multiply the CTMC coefficient standard errors by the multipliers, but if the entire covariance matrix is desired matrix multiplication is necessary. Variance of the fitted UD can be estimated via a simple Monte Carlo approach of drawing iterations, $\bb^{(r)} \sim N(\hat{\bb}, \hat{\mathbf{S}})$ then calculating $\bu^{(r)}$. After several draws $Var(\hat{\bu})$ can be estimated as the sample variance of the $\bu^{(r)}$.
 
 \subsubsection{Population-level inference}
 
@@ -276,7 +277,7 @@ In addition to the oceanographic variables, we used distance from land (m) to mo
 Notationally, the CTMC movement rate model we used to model the movement of each individual $l=1,\dots,5$ was
 \[
 \log \lambda_{ij} = \underbrace{\text{(Intercept)} +\text{DEPTH}_i + \text{SST}_i + \text{SST}^2_i + \text{SLA}_i + \text{SLA}^2_i}_{\bx_1 \text{ portion}} + 
-\underbrace{[\text{DIST}_j - \text{DIST}_i]}_{\bx_3 \text{ portion}}
+\underbrace{\frac{1}{2}[\text{DIST}_j - \text{DIST}_i]}_{\bx_3 \text{ portion}}
 \]
 In this model differences of the distance from land variable were used as a movement kernel between cells $i$ and $j$. This allowed individuals to prefer movement towards (or away from) land at the same rate no matter how far away they are. In addition SST, SLA, and DIST were $Z$-transformed for numerical stability of the HMM likelihood. The DEPTH residual was already on a nearly standard normal scale and DIST was only used as a difference, so values were not large enough to cause numerical issues. 
 
