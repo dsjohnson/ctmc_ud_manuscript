@@ -164,12 +164,26 @@ In order to blend the benefits of the CTMC based movement model with the closed-
 
 \section{Explicit Utilization Distribution CTMC Models}
 
-General CTMCs do not have closed-form stationary distributions, however, we consider a class of CTMC useful for animal movement modeling for which we can directly evaluate the stationary distribution. The movement rates of this class have the form, 
+General CTMCs do not have closed-form stationary distributions, however, we consider two classes of CTMC useful for animal movement modeling for which we can directly evaluate the stationary distribution. Moreover, the stationary distributions have a log-linear form, so, the coefficients have interpretation with respect to increasing or decreasing space-use. 
+
+The movement rates of the first class have the form, 
 \begin{equation}
 \label{eq:rate}
-\log(\lambda_{ij}) = \bx_{1i}'\ba + \bx_{2j}'\bd + (\bx_{3j}-\bx_{3i})'\bg + \bx_{4ij}'\bn,
+\log(\lambda_{ij}) = \bx_{1i}'\ba + \bx_{2j}'\bd + \frac{1}{2}(\bx_{3j}-\bx_{3i})'\bg + \bx_{4ij}'\bn,
 \end{equation}
-where $\bx_{1i}$ is a set of habitat covariates recorded in the current cell $i$, $\bx_{2j}$ are other covariates recorded in cell $j \in \fN_i$, $\bx_{3j}-\bx_{3i}$ are local differences of a third set of habitat covariates, and $\bx_{4ij}$ are symmetric pair specific covariates ($\bx_{4ij}=\bx_{4ji}$) such as, say, distance between $i$ and $j$. The covariates in $\bx_1$ only control residence time and do not affect which cell an individual might choose upon moving. The variables in $\bx_2$ primarily function to specify preference for neighboring cells based on the magnitude of the covariates in the neighboring cells, while the variables included via local differences, $\bx_3$, control movement based on relative habitat differences, similar to habitat gradient effects in Langenvin diffusions. Now that we have a defined class of CTMC movement models we can evaluate the stationary utilization distribution that results from this CTMC diffusion. The symmetric covariates, $\bx_{4ij}$, can be included to add effects such as distance between cells. For example, in a queen neighborhood structure the diagonal cells are slightly farther (by a factor of $\sqrt{2}$) from the resident cells than the non-diagonal neighbors. 
+where $\bx_{1i}$ is a set of habitat covariates recorded in the current cell $i$, $\bx_{2j}$ are other covariates recorded in cell $j \in \fN_i$, $\bx_{3j}-\bx_{3i}$ are local differences of a third set of habitat covariates, and $\bx_{4ij}$ are symmetric pair specific covariates ($\bx_{4ij}=\bx_{4ji}$) such as, say, distance between $i$ and $j$. The covariates in $\bx_1$ only control residence time and do not affect which cell an individual might choose upon moving. The variables in $\bx_2$ primarily function to specify preference for neighboring cells based on the magnitude of the covariates in the neighboring cells, while the variables included via local differences, $\bx_3$, control movement based on relative habitat differences, similar to habitat gradient effects in Langenvin diffusions. The symmetric covariates, $\bx_{4ij}$, can be included to add effects such as distance between cells. For example, in a queen neighborhood structure the diagonal cells are slightly farther (by a factor of $\sqrt{2}$) from the resident cells than the non-diagonal neighbors.
+
+stationary dist
+
+The second class of models is based on the Barker Markov Chain Monte Carlo (MCMC; \citealt{barker1965monte}). The Barker movement rates for a CTMC are,
+\[
+\lambda_{ij} = \lambda_i\frac{\exp(\bx_{3j}'\bg)}{\exp(\bx_{3i}'\bg) + \exp(\bx_{3j}'\bg)} = \frac{ \lambda_i}{1 + \exp\{-(\bx_{3j}-\bx_{3i})'\bg\})},
+\]  
+a logistic function of the local differences times a diffusion constant, $\lambda_i>0$. Note, that the total movement rate, $\Lambda_i \le \lambda_i |\fN_i|$. So, it is easier to prevent the total movement rate from becoming explosive if there are outlying covariate values as is possible in the log-linear model. 
+ 
+Now that we have a defined class of CTMC movement models we can evaluate the stationary utilization distribution that results from this CTMC diffusion. 
+
+
 
 \subsection{Evaluating the stationary utilization distribution}
 
@@ -186,15 +200,15 @@ We can use Markov Chain Monte Carlo (MCMC) theoretical results to show that a CT
 \[
 \pi_iP_{ij} = \pi_jP_{ji},
 \]
-for all $i$ and $j$ in $\fC$ \citep{Blackwell2026a}. By inserting $P_{ij}$ and $P_{ji}$ into the equation, one can check that it is satisfied for $\pi_i \propto \exp(-\bx_{1i}'\alpha + \bx_{2i}'\bd + 2\bx_{3i}'\bg)\Lambda_i$ (See online supplement S1). This implies, using (\ref{eq:embed.u}), the stationary UD for the full CTMC model is, 
+for all $i$ and $j$ in $\fC$ \citep{Blackwell2026a}. By inserting $P_{ij}$ and $P_{ji}$ into the equation, one can check that it is satisfied for $\pi_i \propto \exp(-\bx_{1i}'\alpha + \bx_{2i}'\bd + \bx_{3i}'\bg)\Lambda_i$ (See online supplement S1). This implies, using (\ref{eq:embed.u}), the stationary UD for the full CTMC model is, 
 \begin{equation}
 \label{eq:u.exp}
 \begin{aligned}
-u_i &\propto \exp(-\bx_{1i}'\ba + \bx_{2i}'\bd + 2\bx_{3i}'\bg)\\
+u_i &\propto \exp(-\bx_{1i}'\ba + \bx_{2i}'\bd + \bx_{3i}'\bg)\\
 &= \exp(\bx_i'\bb),
 \end{aligned}
 \end{equation}
-where $\bx_i = (\bx_{1i}', \bx_{2i}', \bx_{3i}')'$ and $\bb = (-\ba',\bd', 2\bg')'$. Thus, the utilization distribution for the proposed class of CTMC movement models has the desired closed log-linear form (\ref{eq:exp.form}). 
+where $\bx_i = (\bx_{1i}', \bx_{2i}', \bx_{3i}')'$ and $\bb = (-\ba',\bd', \bg')'$. Thus, the utilization distribution for the proposed class of CTMC movement models has the desired closed log-linear form (\ref{eq:exp.form}). 
   
 \subsection{Parameter Estimation}
 
